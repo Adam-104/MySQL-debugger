@@ -183,10 +183,11 @@ export default function App() {
           error={tablesError}
           onRefresh={loadDb}
           onPick={setSql}
+          startOpen={!shared.current}
         />
       </main>
 
-      <footer>Analysis only: your statement is never executed (only EXPLAIN is run on it).</footer>
+      <footer>Your statement is never executed. Only EXPLAIN runs on it.</footer>
     </div>
   );
 }

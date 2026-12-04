@@ -117,7 +117,7 @@ export default function IndexSuggestions({ suggestions, query, schema }) {
             <div className="ddl">
               <pre>{s.ddl}</pre>
               <button className="ghost" onClick={() => copy(s.ddl, i)}>
-                {copied === i ? 'Copied ✓' : 'Copy'}
+                {copied === i ? 'Copied' : 'Copy'}
               </button>
             </div>
             <p>{s.reason}</p>

@@ -1,11 +1,23 @@
+import { useEffect, useRef } from 'react';
+import Icon from './Icon.jsx';
 import { TablesSkeleton } from './Skeleton.jsx';
 
 /** Collapsible list of the connected database's tables with row counts. Clicking one fills the editor. */
-export default function TablesPanel({ tables, loading, error, onRefresh, onPick }) {
+export default function TablesPanel({ tables, loading, error, onRefresh, onPick, startOpen = false }) {
+  const ref = useRef(null);
+  const opened = useRef(false);
+  // on the first screen the tables are shown right away, so a new visitor sees what they can query
+  useEffect(() => {
+    if (startOpen && tables?.length && !opened.current && ref.current) {
+      opened.current = true;
+      ref.current.open = true;
+    }
+  }, [startOpen, tables]);
+
   const total = (tables || []).reduce((sum, t) => sum + t.rows, 0);
 
   return (
-    <details className="card tables-panel">
+    <details ref={ref} className="card tables-panel">
       <summary>
         <span className="summary-title">Database tables</span>
         {tables && (
@@ -18,7 +30,7 @@ export default function TablesPanel({ tables, loading, error, onRefresh, onPick 
       <div className="panel-head">
         <p className="hint">Click a table to start a query. Table and column names also appear as you type.</p>
         <button className="ghost" type="button" onClick={onRefresh} disabled={loading}>
-          {loading ? 'Refreshing…' : '↻ Refresh'}
+          {loading ? 'Refreshing…' : <><Icon name="refresh" size={14} /> Refresh</>}
         </button>
       </div>
 

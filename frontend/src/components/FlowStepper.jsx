@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { locateStep, splitAround } from '../sqlHighlight.js';
 
@@ -122,7 +123,7 @@ export default function FlowStepper({ steps = [], query = '' }) {
                 <div className="op">{s.operation}</div>
                 <div className="desc">{s.description}</div>
                 {s.expression && <pre className="expr">{s.expression}</pre>}
-                {open && s.details && <div className="details">💡 {s.details}</div>}
+                {open && s.details && <div className="details"><Icon name="bulb" size={14} /> {s.details}</div>}
               </div>
             </li>
           );

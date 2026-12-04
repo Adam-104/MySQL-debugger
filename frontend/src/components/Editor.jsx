@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx';
 import { lazy, Suspense, useState } from 'react';
 import { checkSchema } from '../api.js';
 import { formatSql } from '../lib/format.js';
@@ -116,7 +117,7 @@ export default function Editor({
           ))}
         </select>
         <button className="ghost" type="button" onClick={format} disabled={!sql.trim()}>
-          ✨ Format SQL
+          <Icon name="wand" /> Format SQL
         </button>
         {formatNote && (
           <span className="hint" role="status">
@@ -132,7 +133,7 @@ export default function Editor({
         completionSchema={completionSchema}
         minHeight={190}
         ariaLabel="SQL statement"
-        placeholder="SELECT, WITH, INSERT, UPDATE, DELETE, CREATE VIEW / TRIGGER / INDEX …"
+        placeholder={"SELECT id, amount FROM orders\nWHERE status = 'PAID'\nORDER BY created_at DESC LIMIT 20;"}
       />
 
       <details className="schema-box" open={schema.trim().length > 0}>

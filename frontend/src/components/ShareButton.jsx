@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx';
 import { useState } from 'react';
 import { buildShareUrl } from '../lib/share.js';
 
@@ -17,7 +18,7 @@ export default function ShareButton({ sql, schema, disabled }) {
     window.history.replaceState(null, '', url);
     try {
       await navigator.clipboard.writeText(url);
-      setStatus('Link copied ✓');
+      setStatus('Link copied');
     } catch {
       setStatus('Could not copy automatically. The link is now in your address bar.');
     }
@@ -27,7 +28,7 @@ export default function ShareButton({ sql, schema, disabled }) {
   return (
     <span className="share">
       <button type="button" className="ghost" onClick={share} disabled={disabled || !sql.trim()}>
-        🔗 Share link
+        <Icon name="link" /> Share link
       </button>
       <span className="hint" role="status" aria-live="polite">{status}</span>
     </span>

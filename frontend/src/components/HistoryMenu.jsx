@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { previewSql, timeAgo } from '../lib/history.js';
 
@@ -27,7 +28,7 @@ export default function HistoryMenu({ items, onPick, onRemove, onClear }) {
         aria-controls="history-panel"
         onClick={() => setOpen((o) => !o)}
       >
-        🕘 History{items.length > 0 && <span className="count">{items.length}</span>}
+        <Icon name="clock" /> History{items.length > 0 && <span className="count">{items.length}</span>}
       </button>
 
       {open && (
@@ -58,7 +59,7 @@ export default function HistoryMenu({ items, onPick, onRemove, onClear }) {
                       aria-label={`Remove from history: ${previewSql(e.sql, 40)}`}
                       onClick={() => onRemove(e.id)}
                     >
-                      ✕
+                      <Icon name="x" size={14} />
                     </button>
                   </li>
                 ))}

@@ -1,22 +1,20 @@
-/** First-screen gallery: one click runs the example, so a new visitor sees the tool working immediately. */
+/** One-click examples as a quiet line of links under the editor: a new visitor sees the tool working at once. */
 export default function ExampleCards({ samples, onPick, disabled }) {
   const cards = samples.filter((s) => s.card);
   return (
     <section className="examples" aria-labelledby="examples-title">
-      <h2 id="examples-title">New here? Try an example</h2>
-      <p className="hint">One click analyses it. Each one shows a different thing MySQL does with your query.</p>
-      <ul className="example-grid">
+      <h2 id="examples-title">Examples</h2>
+      <ul className="example-list">
         {cards.map((s) => (
           <li key={s.card.title}>
             <button
               type="button"
-              className={`example-card tone-${s.card.tone}`}
+              className="example-link"
+              title={s.card.blurb}
               onClick={() => onPick(s)}
               disabled={disabled}
             >
-              <span className="example-icon" aria-hidden="true">{s.card.icon}</span>
-              <span className="example-title">{s.card.title}</span>
-              <span className="example-blurb">{s.card.blurb}</span>
+              {s.card.title}
             </button>
           </li>
         ))}

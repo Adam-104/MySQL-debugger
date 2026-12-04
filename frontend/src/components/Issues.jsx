@@ -1,8 +1,10 @@
-const ICON = { WARNING: '⚠️', NOTICE: '🟠', INFO: 'ℹ️' };
+import Icon from './Icon.jsx';
+
+const ICON = { WARNING: 'alert', NOTICE: 'circle', INFO: 'info' };
 
 export default function Issues({ issues = [] }) {
   if (!issues.length) {
-    return <p className="empty">No obvious problems found. 🎉</p>;
+    return <p className="empty">No problems found in this plan.</p>;
   }
 
   return (
@@ -10,7 +12,7 @@ export default function Issues({ issues = [] }) {
       {issues.map((i, idx) => (
         <article key={idx} className={`issue ${i.severity}`}>
           <h3>
-            <span>{ICON[i.severity] || '•'}</span> {i.title}
+            <Icon name={ICON[i.severity] || 'circle'} size={16} className="sev" /> {i.title}
             {i.table && <code className="tag">{i.table}</code>}
             {i.estimatedRows > 0 && <code className="tag">~{i.estimatedRows.toLocaleString()} rows</code>}
           </h3>

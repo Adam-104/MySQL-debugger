@@ -1,4 +1,7 @@
+import Icon from './Icon.jsx';
 import { buildPlan, fmt } from '../planModel.js';
+
+const GLYPH = { '✕': 'x', '✓': 'check', '!': 'alert', '◆': 'circle' };
 
 function Node({ n }) {
   const unusedIndex = !n.key && n.possibleKeys;
@@ -9,7 +12,7 @@ function Node({ n }) {
         {n.selectType && n.selectType !== 'SIMPLE' && <span className="tag">{n.selectType.toLowerCase()}</span>}
       </div>
       <span className={`badge ${n.access.tone === 'neutral' ? 'info' : n.access.tone}`} title={n.access.hint}>
-        <span aria-hidden="true">{n.access.icon}</span> {n.access.label}
+        <Icon name={GLYPH[n.access.icon] || 'circle'} size={12} /> {n.access.label}
       </span>
       <p className="plan-line">{n.key ? <>Index: <code>{n.key}</code></> : 'No index used'}</p>
       {unusedIndex && (
@@ -39,8 +42,8 @@ function Node({ n }) {
 function Arrow({ text }) {
   return (
     <li className="plan-arrow" aria-hidden="true">
-      <span className="arrow-h">→</span>
-      <span className="arrow-v">↓</span>
+      <span className="arrow-h"><Icon name="arrow" size={16} /></span>
+      <span className="arrow-v"><Icon name="arrowDown" size={16} /></span>
       <small>{text}</small>
     </li>
   );
@@ -62,7 +65,7 @@ function Diagram({ model }) {
               <li key={`p${i}`} className={`plan-node tone-${p.tone}`}>
                 <b className="plan-table">{p.label}</b>
                 <span className={`badge ${p.tone}`}>
-                  <span aria-hidden="true">{p.icon}</span> Extra work
+                  <Icon name={GLYPH[p.icon] || 'alert'} size={12} /> Extra work
                 </span>
                 <p className="plan-line">{p.detail}</p>
               </li>

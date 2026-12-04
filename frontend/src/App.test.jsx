@@ -87,7 +87,7 @@ describe('first screen and verdict', () => {
     expect(screen.getByText('orders is read with a full table scan (about 19,876 rows).')).toBeTruthy();
     expect(screen.getByText('CREATE INDEX idx_orders_status ON orders (status);', { selector: '.verdict pre' })).toBeTruthy();
     // examples are replaced by the results
-    expect(screen.queryByText('New here? Try an example')).toBeNull();
+    expect(screen.queryByText('Examples')).toBeNull();
   });
 
   it('shows a green verdict when nothing is wrong', async () => {
@@ -239,7 +239,7 @@ describe('share links', () => {
     const url = writeText.mock.calls[0][0];
     expect(url).toContain('#q=');
     expect(decodeShare(url.slice(url.indexOf('#')))).toEqual({ sql: "SELECT 'é' FROM t", schema: '' });
-    expect(await screen.findByText('Link copied ✓')).toBeTruthy();
+    expect(await screen.findByText('Link copied')).toBeTruthy();
     expect(window.location.hash).toContain('#q=');
   });
 
@@ -276,7 +276,7 @@ describe('share links', () => {
     render(<App />);
     expect(editor().value).toBe('');
     expect(api.analyze).not.toHaveBeenCalled();
-    expect(screen.getByText('New here? Try an example')).toBeTruthy();
+    expect(screen.getByText('Examples')).toBeTruthy();
   });
 });
 

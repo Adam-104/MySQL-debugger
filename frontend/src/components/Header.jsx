@@ -1,11 +1,4 @@
 import ThemeToggle from './ThemeToggle.jsx';
-import Typewriter from './Typewriter.jsx';
-
-const TAGLINES = [
-  'Why is this query slow?',
-  'Which index is missing?',
-  'See how MySQL runs your SQL, why it’s slow, and how to fix it.',
-];
 
 export default function Header() {
   return (
@@ -19,7 +12,7 @@ export default function Header() {
         </span>
         <div className="brand-text">
           <h1>MySQL Query Debugger</h1>
-          <Typewriter as="p" phrases={TAGLINES} />
+          <p>Paste a query. See the plan, the problem and the index that fixes it.</p>
         </div>
       </div>
       <ThemeToggle />
