@@ -615,3 +615,43 @@ footer { margin-top: 28px; }
   .brand-text p { display: none; }
   .theme-toggle button { width: 30px; }
 }
+
+
+/* ================= Guidance: tooltips, first-run help, about ================= */
+.term { border-bottom: 1px dotted var(--muted); cursor: help; position: relative; }
+.term::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: min(280px, 80vw);
+  background: var(--text); color: var(--bg); padding: 8px 10px; border-radius: 6px; font: 400 12.5px/1.45 'IBM Plex Sans', system-ui, sans-serif;
+  letter-spacing: 0; text-transform: none; white-space: normal; opacity: 0; transform: translateY(-2px); pointer-events: none; transition: opacity .12s, transform .12s; }
+.term:hover::after, .term:focus::after { opacity: 1; transform: none; }
+th .term { border-bottom-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+@media (prefers-reduced-motion: reduce) { .term::after { transition: none; } }
+
+.howto { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; padding: 12px 16px;
+  border: 1px dashed var(--border); border-radius: 8px; color: var(--muted); font-size: 13.5px; }
+.howto ol { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.howto b { color: var(--text); font-weight: 600; }
+.howto button { flex: none; }
+@media (max-width: 600px) { .howto { flex-direction: column; } }
+
+footer.about { margin: 36px 0 8px; padding-top: 22px; border-top: 1px solid var(--border); text-align: left;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 28px; font-size: 13px; }
+footer.about h2 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--text); }
+footer.about p { margin: 0; color: var(--muted); }
+footer.about .about-links { grid-column: 1 / -1; display: flex; gap: 18px; }
+footer.about a { color: var(--text); text-underline-offset: 3px; }
+footer.about a:hover { color: var(--brand); }
+@media (max-width: 760px) { footer.about { grid-template-columns: 1fr; } }
+
+
+/* ================= Hero: purpose at a glance ================= */
+.hero { padding: 6px 0 4px; max-width: 760px; }
+.hero h2 { margin: 0; font-size: clamp(24px, 5.2vw, 34px); line-height: 1.15; font-weight: 600; letter-spacing: -.025em; }
+.hero-sub { margin: 12px 0 0; color: var(--muted); font-size: clamp(15px, 3.4vw, 17px); line-height: 1.55; }
+.hero-points { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; }
+.hero-points li { display: inline-flex; align-items: center; gap: 7px; }
+.hero-points .icon { color: var(--brand); margin: 0; vertical-align: 0; }
+.hero-cta { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; color: var(--muted); font-size: 13.5px; }
+.hero-cta .primary { padding: 12px 20px; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
+.hero-cta .primary .icon { margin: 0; }
+@media (max-width: 600px) { .hero-cta .primary { width: 100%; justify-content: center; } }
+.cm-placeholder { color: color-mix(in srgb, var(--text) 70%, var(--bg)) !important; }

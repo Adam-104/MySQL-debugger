@@ -1,6 +1,6 @@
 import ThemeToggle from './ThemeToggle.jsx';
 
-export default function Header() {
+export default function Header({ showTagline = true }) {
   return (
     <header className="topbar">
       <div className="brand">
@@ -12,7 +12,7 @@ export default function Header() {
         </span>
         <div className="brand-text">
           <h1>MySQL Query Debugger</h1>
-          <p>Paste a query. See the plan, the problem and the index that fixes it.</p>
+          {showTagline && <p>Find the slow part of a query and fix it.</p>}
         </div>
       </div>
       <ThemeToggle />

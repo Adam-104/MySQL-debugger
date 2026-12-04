@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from './Icon.jsx';
+import Term from './Term.jsx';
 import { buildVerdict } from '../lib/verdict.js';
 import { buildMarkdown } from '../lib/markdown.js';
 
@@ -85,10 +86,10 @@ export default function Verdict({ result, onOpenFixes }) {
       <div className="verdict-foot">
         <p className="facts">
           <span>{result.executionFlow?.length ?? 0} steps</span>
-          {result.executionPlan?.length > 0 && <span>~{rows.toLocaleString()} rows</span>}
-          {plan?.queryCost != null && <span>cost {plan.queryCost.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>}
-          {plan && <span className={plan.orderingUsingFilesort ? 'on' : ''}>{plan.orderingUsingFilesort ? 'filesort' : 'no filesort'}</span>}
-          {plan && <span className={plan.groupingUsingTemporaryTable ? 'on' : ''}>{plan.groupingUsingTemporaryTable ? 'temp table' : 'no temp table'}</span>}
+          {result.executionPlan?.length > 0 && <span>~{rows.toLocaleString()} <Term>rows</Term></span>}
+          {plan?.queryCost != null && <span><Term>cost</Term> {plan.queryCost.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>}
+          {plan && <span className={plan.orderingUsingFilesort ? 'on' : ''}>{plan.orderingUsingFilesort ? <Term>filesort</Term> : 'no filesort'}</span>}
+          {plan && <span className={plan.groupingUsingTemporaryTable ? 'on' : ''}>{plan.groupingUsingTemporaryTable ? <Term term="temp table">temp table</Term> : 'no temp table'}</span>}
         </p>
         <div className="verdict-actions">
           <button className="ghost" type="button" onClick={copyMarkdown} title="Copy the verdict, fix and plan as Markdown">

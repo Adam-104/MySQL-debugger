@@ -11,6 +11,9 @@ import HistoryMenu from './components/HistoryMenu.jsx';
 import ShareButton from './components/ShareButton.jsx';
 import TablesPanel from './components/TablesPanel.jsx';
 import ServerStatus from './components/ServerStatus.jsx';
+import Hero from './components/Hero.jsx';
+import About from './components/About.jsx';
+import HowToRead from './components/HowToRead.jsx';
 import { ResultsSkeleton } from './components/Skeleton.jsx';
 
 // The analysis view (plan, steps, fixes) is only needed after the first run, so it loads on demand.
@@ -123,12 +126,16 @@ export default function App() {
     tabsRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   }
 
+  const firstScreen = !result && !loading && !error;
+  const demo = SAMPLES.find((s) => s.card?.title === 'Slow: full scan') || SAMPLES.find((s) => s.card);
+
   return (
     <div className="app">
-      <Header />
+      <Header showTagline={!firstScreen} />
       <ServerStatus />
 
       <main>
+        {firstScreen && <Hero onTry={() => demo && runExample(demo)} disabled={loading} />}
         <Editor
           sql={sql}
           onChange={setSql}
@@ -164,6 +171,7 @@ export default function App() {
         {result && (
           <Suspense fallback={<ResultsSkeleton />}>
             <div className={loading ? 'is-refreshing' : undefined}>
+              <HowToRead />
               <Results
                 result={result}
                 analyzedSql={analyzedSql}
@@ -187,7 +195,7 @@ export default function App() {
         />
       </main>
 
-      <footer>Your statement is never executed. Only EXPLAIN runs on it.</footer>
+      <About />
     </div>
   );
 }

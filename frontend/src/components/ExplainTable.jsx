@@ -1,3 +1,5 @@
+import Term from './Term.jsx';
+
 const COLUMNS = [
   ['id', 'id'],
   ['selectType', 'select_type'],
@@ -25,7 +27,7 @@ export default function ExplainTable({ rows }) {
         <thead>
           <tr>
             {COLUMNS.map(([, label]) => (
-              <th key={label}>{label}</th>
+              <th key={label}><Term>{label}</Term></th>
             ))}
           </tr>
         </thead>
