@@ -1,10 +1,20 @@
-# 🐬 MySQL Query Debugger
+# MySQL Query Debugger
 
 > Paste a MySQL statement and see **how MySQL will run it**, **why it may be slow**, and **how to fix it**, without ever executing your statement.
 
 **Live demo:** <https://my-sql-debugger.vercel.app> (frontend on Vercel, API on `https://mysql-debugger.onrender.com`). Free hosting: the first visit after a quiet period can take up to a minute while the API wakes up; the page tells you when that happens.
 
 Built with **Spring Boot 4 / Java 25** (analysis API), **React 18 + Vite** (UI) and **MySQL 8**. Deployed as **Vercel** (UI) + **Render** (API) + **Aiven** (MySQL).
+
+## Screenshots
+
+![Home: the purpose, a one-click example and the editor](docs/screenshots/01-home.png)
+
+![Verdict, top fix and findings for a slow query](docs/screenshots/02-verdict-fixes.png)
+
+![Visual plan: how MySQL reads the tables, and the row funnel](docs/screenshots/03-visual-plan.png)
+
+<img src="docs/screenshots/04-mobile-dark.png" alt="Phone layout in dark mode" width="320">
 
 ---
 
@@ -69,16 +79,18 @@ Full table scan (a warning above 1,000 estimated rows, otherwise a notice), inde
 
 | Feature | Description |
 |---|---|
-| **Verdict first** | One card with the headline ("1 thing to fix"), the biggest problem, the top fix (with a Copy button), and key numbers. Detail sits in tabs: *Visual plan · Steps · Fixes · EXPLAIN · Notes*. |
+| **Verdict first** | One neutral card with the headline ("1 warning, 1 index suggested"), the biggest problem, the top fix (with a Copy button), and a one-line summary of key facts (steps, rows, cost, filesort, temp table). Detail sits in tabs: *Visual plan · Steps · Fixes · EXPLAIN · Notes*. |
 | **SQL editor** | CodeMirror 6: syntax colours, line numbers, bracket matching, **Format SQL**, and autocomplete for keywords, the connected database's tables and columns, and tables from a pasted schema. `Ctrl/⌘ + Enter` analyses. |
-| **Example cards** | First screen: one click runs a ready-made example against the demo tables. |
+| **Purpose at a glance** | The first screen opens with a one-sentence promise, three benefits and a **See it on a slow query** button that runs a real example. After the first analysis it gives way to the editor. |
+| **Example links** | A line of one-click examples under the editor, each run against the demo tables. |
 | **Visual plan** | Table-access nodes colour-coded by access type, plus a row funnel. A "Show as table" alternative is included. All numbers are MySQL's *estimates*. |
 | **Walk-through** | Stepper with a play/pause player; the part of your SQL that belongs to the current step stays highlighted. |
 | **What if I add this index?** | Before/after comparison of access type, chosen index, estimated rows, cost, and whether the sort or temp table disappears. |
 | **Use your own tables** | Paste a schema (and sample rows); "Load & check tables" shows what was created; a banner reminds you that schema mode is on. |
 | **Tables panel** | Every table of the connected database with its exact row count; click one to fill the editor. |
 | **History and share links** | Last 10 queries kept in your browser. **Share** puts the query in the URL fragment (`#q=…`), which is never sent to a server. Opening such a link runs the analysis. |
-| **Typewriter header** | The title area types out its question lines ("Why is this query slow?") and settles on the tagline. It is static for visitors who prefer reduced motion. |
+| **Plain-English help** | Technical words (filesort, cost, key_len, filtered %, …) have dotted underlines and explain themselves on hover, keyboard focus or tap. A short "how to read the result" strip appears once, until dismissed. |
+| **Copy as Markdown** | One button turns the verdict, top fix, EXPLAIN table and findings into Markdown for a pull request or ticket. |
 | **Server status and loading states** | If the API is slow because free hosting is waking up, a "Waking up the server" notice appears; placeholders hold the layout while tables and results load. |
 | **Light / dark / system theme** | Remembered in your browser. |
 | **Responsive** | Works from phone to desktop; tables turn into stacked cards on narrow screens. |
@@ -316,24 +328,28 @@ Content-Type: application/json
 * **State:** the SQL text, the optional schema, the last analysis result, the active tab, loading and error, the history list, and the connected database's tables and columns.
 * **Run:** `run(sql, schema)` → `api.analyze` → store the result, switch to the *Fixes* tab, add to history, and write a share link into the address bar.
 * **On load:** the page pings `/api/health` to wake the API, and fetches the results view's code while the browser is idle. If the URL has `#q=…`, the query is filled in and analysed immediately. Tables and columns are fetched once for the tables panel and autocomplete.
-* **Layout:** header → editor → (example cards when nothing has run yet) → verdict + tabs → tables panel.
+* **Layout:** header → (purpose hero until the first analysis) → editor → (example links when nothing has run yet) → verdict + tabs → tables panel → About.
 
 ### 7.2 Components (`src/components/`)
 
 | Component | What it does |
 |---|---|
-| `Header` | Logo, title, a typewriter tagline and the theme toggle. |
-| `Typewriter` | Types phrases one after another and settles on the last; reserves the space so nothing jumps; static when the visitor prefers reduced motion. |
+| `Header` | Logo, title, a short tagline (hidden while the hero is shown) and the theme toggle. |
+| `Hero` | The purpose of the app in a headline, a paragraph, three benefits and a button that runs a slow example. Shown only before the first analysis. |
+| `HowToRead` | A dismissible three-line guide above the first result; the dismissal is remembered in `localStorage`. |
+| `Term` | Wraps a technical word and shows its explanation from `lib/glossary.js` on hover, focus or tap. |
+| `Icon` | The small inline-SVG line-icon set used everywhere instead of emoji. |
+| `About` | Footer with what the app does, whether it is safe, and why the first load can be slow. Optional GitHub and author links appear when `VITE_REPO_URL` / `VITE_AUTHOR_URL` are set. |
 | `ServerStatus` | "Waking up the server" notice while a request is slow (free hosts sleep when idle). |
 | `Skeleton` | Placeholder blocks for the results and the tables panel while data loads. |
 | `Results` | Verdict and tabs; loaded on demand after the first analysis. |
 | `ThemeToggle` | System / Light / Dark switch; writes `data-theme` on `<html>`. |
 | `Editor` | The input card: example dropdown, SQL editor, **Format SQL**, Analyze, the collapsible **Use your own tables** box (schema editor, *Load & check tables*, *Insert example*, *Clear*, result chips), and the "Schema mode is on" banner. Loads CodeMirror on demand and shows a plain textarea meanwhile. |
 | `SqlEditor` | The CodeMirror 6 editor: colours from CSS variables (so it follows the theme), line numbers, bracket matching, autocomplete from `{table: [columns]}`, `Ctrl/⌘+Enter` to run, and syncing when the text is changed from outside (examples, history, format). |
-| `ExampleCards` | First-screen gallery; one click fills the editor and runs. |
+| `ExampleCards` | The line of example links under the editor; one click fills the editor and runs. |
 | `HistoryMenu` | "History" button with a popover of the last queries; open, remove one, or clear all. |
 | `ShareButton` | Copies a link that re-opens the query. |
-| `Verdict` | The answer first: tone icon, headline, biggest problem, top fix with Copy, key numbers, and "See all fixes". |
+| `Verdict` | The answer first: tone icon, headline, biggest problem, top fix with Copy, a one-line facts summary, **Copy as Markdown** and "See all fixes". |
 | `Tabs` | Accessible tabs (arrow keys, Home/End); only the active panel is rendered. |
 | `VisualPlan` | The plan diagram (table nodes, join look-ups, temporary table, filesort, result) and the row funnel, with a "Show as table" alternative. |
 | `FlowStepper` | The vertical step list with a play/pause walk-through and the pinned "Your query" panel that highlights the current step's SQL. |
@@ -353,6 +369,9 @@ Content-Type: application/json
 | `sqlHighlight.js` | `locateStep` finds which part of the query a flow step refers to (searching right after its keyword); `splitAround` cuts the text for rendering. |
 | `samples.js` | The example queries. They use the demo tables. |
 | `lib/verdict.js` | `buildVerdict(result)` → tone, headline, counts, biggest problem, top fix. |
+| `lib/markdown.js` | `buildMarkdown(result)` → the analysis as Markdown (query, top fix, EXPLAIN table, findings). |
+| `lib/glossary.js` | One-line explanations of EXPLAIN terms used by `Term`. |
+| `config.js` | Optional `VITE_REPO_URL` and `VITE_AUTHOR_URL` for the About links. |
 | `lib/history.js` | Last 10 queries in `localStorage` (key `mysql-debugger:history:v1`); every storage call is guarded. |
 | `lib/share.js` | Encodes `{sql, schema}` as base64url in `#q=…`; decodes safely; marks links over 8,000 characters as too long. |
 | `lib/theme.js` | Stored theme (`system`, `light`, `dark`) and applying it to `<html>`. |
@@ -365,6 +384,7 @@ Content-Type: application/json
 * **Resilience:** every API call in `api.js` has a 70-second timeout and retries on network failures and 502/503/504, so a cold-starting backend usually succeeds without the visitor doing anything.
 * **Accessibility:** tabs follow the WAI-ARIA pattern; severity and status always use an **icon and a label**, never colour alone; focus rings are visible; the plan has a table alternative.
 * **Privacy:** history is stored only in your browser; share links keep the query in the URL fragment, which browsers do not send to servers.
+* **Look:** warm off-white and ink with a single orange accent, flat surfaces with hairline borders, small corner radius, and line icons instead of emoji. Text is IBM Plex Sans; SQL, table names and numbers use JetBrains Mono. Both fonts are bundled with the app (no external font request). Colour marks only what matters (the problem, the fix); everything else stays neutral.
 * **Theme:** colours are CSS variables. Dark values apply for the system theme through `prefers-color-scheme` and for the explicit choice through `data-theme`.
 
 ---
@@ -438,6 +458,7 @@ Notes:
 | `APP_CORS_ORIGINS` | Frontend origins allowed to call `/api` when the UI is hosted elsewhere (comma separated, `*` wildcard allowed, e.g. `https://my-app.vercel.app`). Not needed for the single-container image. | empty |
 | `JAVA_OPTS` | Extra JVM options (set in the container) | `-XX:MaxRAMPercentage=75` |
 | `VITE_API_BASE_URL` | **Frontend build variable.** Backend address for the split deployment, e.g. `https://my-api.onrender.com`. Leave unset for local dev and the single container. | empty |
+| `VITE_REPO_URL`, `VITE_AUTHOR_URL` | **Frontend build variables (optional).** Links shown in the About section (source code, author profile). Nothing is shown when they are empty. | empty |
 
 `application.properties` also sets `spring.datasource.hikari.connection-timeout=30000`. The first connection to a remote database over TLS on a small, slow server can take longer than the old 5-second value.
 
@@ -455,7 +476,7 @@ cd frontend && npm test && npm run build # Vitest + jsdom, then a production bui
 | Area | Tests | What they cover |
 |---|---|---|
 | Backend | 58 | validator, classifier, flow building (CTE, window, nesting), JSON-plan parsing, analyser rules, schema-script validation, schema stats, end-to-end analysis service, application context |
-| Frontend | 55 | verdict, history, share links, theme, format, schema columns, the real CodeMirror editor, and App-level flows: first screen, tabs, history, share, theme, toolbar |
+| Frontend | 57 | verdict, history, share links, theme, format, schema columns, the real CodeMirror editor, and App-level flows: first screen, tabs, history, share, theme, toolbar |
 
 ---
 
@@ -555,6 +576,7 @@ Render sets `PORT` itself. When the deploy shows **Live**, open `https://<your-s
 | Render | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Database connection |
 | Render | `APP_SANDBOX_SCHEMAS` | Fixed temporary-schema names (Aiven) |
 | Render | `APP_CORS_ORIGINS` | Frontend addresses allowed to call the API |
+| Vercel | `VITE_REPO_URL`, `VITE_AUTHOR_URL` (optional) | Links in the About section; set as **Config** like the API address |
 | Vercel | `VITE_API_BASE_URL` | Where the built frontend sends API calls |
 
 ### 13.8 Alternative: one container
@@ -624,7 +646,7 @@ The root `Dockerfile` builds the React app and bundles it into the Spring Boot j
 **Ideas**
 
 * Use cardinality statistics in index suggestions.
-* Export a report (Markdown/PDF) of an analysis.
+* Export a PDF report of an analysis (Markdown copy already exists).
 * Optional rate limiting and an optional login for private deployments.
 * Support for more dialects (PostgreSQL `EXPLAIN`).
 
