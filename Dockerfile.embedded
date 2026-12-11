@@ -13,7 +13,9 @@ RUN mvn -B -q dependency:go-offline
 COPY backend/src ./src
 RUN mvn -B -q -DskipTests package
 
-FROM eclipse-temurin:25-jre
+# Pinned to Ubuntu 24.04 (noble): it still packages MySQL 8.0. The newest Ubuntu only offers MariaDB,
+# whose EXPLAIN output differs from MySQL's, so do not let this float to a newer release.
+FROM eclipse-temurin:25-jre-noble
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends mysql-server-core-8.0 mysql-client-core-8.0 \
