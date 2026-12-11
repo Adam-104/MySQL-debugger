@@ -1,0 +1,4 @@
+# shell scripts must keep Unix line endings or the container cannot run them
+*.sh text eol=lf
+*.sql text eol=lf
+Dockerfile* text eol=lf
