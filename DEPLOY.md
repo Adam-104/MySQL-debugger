@@ -4,19 +4,19 @@ There are two ways to run the app. Both use the same code.
 
 | | Layout | Good for |
 |---|---|---|
-| **A. Split (recommended)** | Frontend on **Vercel** (global CDN, instant page load) + backend on **Render** + MySQL on **Aiven** | Fast first load, free |
+| **A. Split (recommended)** | Frontend on **Vercel** (global CDN, instant page load) + backend **and MySQL together** on **Render** | Fast first load, free |
 | **B. Single container** | One Docker service serves the UI and the API | VPS, `docker compose`, or a single Render service |
 
 Never put passwords in this repository or in chat. Set them only in the hosting dashboards.
 
 ---
 
-## A. Vercel (frontend) + Render (backend) + Aiven (MySQL)
+## A. Vercel (frontend) + Render (backend with MySQL inside)
 
 ```
 Browser ──► Vercel (static React files, CDN)
    │
-   └──────► Render (Spring Boot API) ──► Aiven (MySQL)
+   └──────► Render, one container: Spring Boot API ──► MySQL 8.0 (127.0.0.1, demo data baked in)
 ```
 
 The browser loads the page from Vercel in a fraction of a second, then calls the Render API directly.
@@ -27,18 +27,22 @@ Render's free service sleeps when idle, so the page sends a small wake-up reques
 
 If the backend is already running on Render from the earlier setup, keep it and only add one variable (below).
 
-New service: *New → Web Service → connect the GitHub repo → Language: Docker*. Use the root `Dockerfile`, or
-`Dockerfile.api` for a faster, smaller backend-only build (set *Dockerfile Path* to `./Dockerfile.api`).
+New service: *New → Web Service → connect the GitHub repo → Language: Docker → Free*.
 
-Environment variables:
+| Setting | Value |
+|---|---|
+| Dockerfile Path | `./Dockerfile.embedded` |
+| Docker Build Context Directory | `.` |
+
+This image contains the API and MySQL 8.0 with the demo data. Passwords are created at every start, so you set none.
+
+Environment variables (only one):
 
 | Variable | Value |
 |---|---|
-| `DB_URL` | `jdbc:mysql://<host>:<port>/mysql_debugger?sslMode=REQUIRED` |
-| `DB_USERNAME` | the limited database user |
-| `DB_PASSWORD` | its password |
-| `APP_SANDBOX_SCHEMAS` | only for hosts without wildcard grants such as Aiven: `sbxslot1,sbxslot2,sbxslot3,sbxslot4` |
 | `APP_CORS_ORIGINS` | your Vercel address, for example `https://your-app.vercel.app` (comma-separate several; `*` is allowed as a wildcard, for example `https://your-app-*.vercel.app` for preview deployments) |
+
+Delete `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `APP_SANDBOX_SCHEMAS` if they exist from the old Aiven setup.
 
 Without `APP_CORS_ORIGINS` the browser blocks the calls from Vercel.
 
@@ -58,7 +62,7 @@ After deploying, open `https://<your-service>.onrender.com/api/health`. It shoul
 
 A free Render service sleeps after about 15 minutes without traffic and needs up to a minute to start again.
 A free uptime monitor (for example UptimeRobot) that requests `https://<your-service>.onrender.com/api/health` every 5 minutes keeps it awake,
-and also keeps a free Aiven database from idling because the health check runs `SELECT 1`.
+
 One always-on free web service fits inside Render's monthly free hours; check Render's current free-tier terms.
 
 ### Why the page is fast
@@ -78,7 +82,7 @@ docker compose up -d --build
 ```
 
 Put a reverse proxy with HTTPS in front (Caddy or nginx) and expose only 443.
-On a platform such as Render use the root `Dockerfile`; the UI and API are then the same origin, so `VITE_API_BASE_URL`
+On a platform such as Render without a separate database use `Dockerfile.embedded` (API + MySQL) as in section A; with a database elsewhere use the root `Dockerfile`; the UI and API are then the same origin, so `VITE_API_BASE_URL`
 and `APP_CORS_ORIGINS` are not needed.
 
 ---
@@ -103,7 +107,7 @@ Each request that includes a schema creates a temporary schema and drops it afte
 
 * **Hosts that allow wildcard grants** (local MySQL, docker compose): the user needs
   ``GRANT ALL PRIVILEGES ON `sbx\_%`.* TO 'debugger'@'%';`` (already in `db/02-app-user.sql`). Schemas are named `sbx_<random>`.
-* **Hosts with `partial_revokes` on (Aiven)**: wildcard grants do not take effect. Create four fixed schemas, grant the user
+* **Managed hosts with `partial_revokes` on:** wildcard grants do not take effect. Create four fixed schemas, grant the user
   access to exactly those, and set `APP_SANDBOX_SCHEMAS`:
 
   ```sql
@@ -125,7 +129,7 @@ into one of these temporary schemas. If the server is killed mid-request a lefto
 The app analyses SQL that visitors type. It never executes it, but:
 
 * **Use a dedicated database** that contains only demo data. `EXPLAIN` output and `INFORMATION_SCHEMA` lookups reveal table and column names to anyone who can use the app.
-* **Use the least-privilege user** from `db/02-app-user.sql` (change its password first), never `root` / `avnadmin`.
+* **Use the least-privilege user** from `db/02-app-user.sql` (change its password first; the Render image creates its own random one), never `root`.
 * **Add authentication and rate limiting** if the app is on the open internet; none is built in.
 * Serve over **HTTPS** (Vercel and Render do this for you).
 * If a password was ever pasted into a chat, an issue or a commit, rotate it.
