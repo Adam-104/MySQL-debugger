@@ -23,7 +23,7 @@ SQL
 # Small memory footprint for a 512 MB host: no performance schema, tiny buffers, no binary log.
 mysqld --no-defaults --datadir="$DATA" \
   --bind-address=127.0.0.1 --port="$PORT_DB" --socket="$SOCK" --pid-file=/tmp/mysql.pid --mysqlx=OFF \
-  --init-file="$INIT" --performance-schema=OFF --skip-log-bin \
+  --init-file="$INIT" --secure-file-priv=NULL --performance-schema=OFF --skip-log-bin \
   --innodb-buffer-pool-size=48M --innodb-log-buffer-size=8M --innodb-adaptive-hash-index=OFF \
   --innodb-flush-log-at-trx-commit=2 --key-buffer-size=8M \
   --max-connections=40 --table-open-cache=100 --table-definition-cache=200 --thread-cache-size=4 \

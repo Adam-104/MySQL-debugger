@@ -6,10 +6,11 @@ set -euo pipefail
 DATA=/data/mysql
 SOCK=/tmp/bake.sock
 
-mysqld --no-defaults --initialize-insecure --datadir="$DATA" --log-error=/tmp/bake-init.log \
+# --secure-file-priv=NULL: the default folder (/var/lib/mysql-files) does not exist in this image, and the app never imports/exports files
+mysqld --no-defaults --initialize-insecure --datadir="$DATA" --secure-file-priv=NULL --log-error=/tmp/bake-init.log \
   || { cat /tmp/bake-init.log; exit 1; }
 
-mysqld --no-defaults --datadir="$DATA" --skip-networking --mysqlx=OFF \
+mysqld --no-defaults --datadir="$DATA" --skip-networking --mysqlx=OFF --secure-file-priv=NULL \
        --socket="$SOCK" --pid-file=/tmp/bake.pid --log-error=/tmp/bake-run.log &
 
 ready=0
